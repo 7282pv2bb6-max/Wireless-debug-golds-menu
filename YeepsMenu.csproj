@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>YeepsMenu</AssemblyName>
+    <RootNamespace>YeepsMenu</RootNamespace>
+    <LangVersion>10</LangVersion>
+    <Nullable>disable</Nullable>
+    <DebugType>none</DebugType>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="MelonLoader" Version="0.6.6" />
+    <PackageReference Include="UnityEngine.Modules" Version="2021.3.16" />
+  </ItemGroup>
+</Project>
