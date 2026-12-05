@@ -22,7 +22,13 @@ namespace YeepsMenu
         }
 
         public override void OnFixedUpdate() => Features.FixedTick();
-        public override void OnGUI() => Features.DrawEsp();
+
+        public override void OnGUI()
+        {
+            Features.DrawEsp();
+            Menu.Draw();
+        }
+
         public override void OnApplicationQuit() => RemoteServer.Stop();
     }
 }
