@@ -41,6 +41,7 @@ namespace YeepsMenu
 
             _thread = new Thread(Loop) { IsBackground = true, Name = "YeepsRemote" };
             _thread.Start();
+            Post(() => Icon());
         }
 
         public static void Stop()
@@ -168,6 +169,8 @@ namespace YeepsMenu
                 case "/api/unlockall": Post(() => Features.UnlockAll()); break;
                 case "/api/dump":      Post(() => Dump.Run()); break;
                 case "/api/coins-reset": Post(() => Features.ResetCoins()); break;
+                case "/api/coinitem":  Post(() => Features.SpawnCoin()); break;
+                case "/api/giftitem":  Post(() => Features.SpawnGift()); break;
 
                 case "/api/set":
                     a.TryGetValue("k", out var k);
@@ -188,6 +191,16 @@ namespace YeepsMenu
                     Post(() => Features.SetName(nm));
                     break;
 
+                case "/api/search":
+                    a.TryGetValue("v", out var sv);
+                    Post(() => ItemSpawner.SetSearch(sv));
+                    break;
+
+                case "/api/cat":
+                    a.TryGetValue("c", out var sc);
+                    Post(() => ItemSpawner.SetCategory((int)Num(sc, 0)));
+                    break;
+
                 case "/api/speed":
                     a.TryGetValue("d", out var sd);
                     Post(() => Features.FlySpeed = Clamp(Features.FlySpeed + Num(sd, 2f), 2f, 40f));
@@ -201,6 +214,11 @@ namespace YeepsMenu
                 case "/api/coins":
                     a.TryGetValue("n", out var cn);
                     Post(() => Features.GiveCoins((int)Num(cn, 0)));
+                    break;
+
+                case "/api/beans":
+                    a.TryGetValue("n", out var bn);
+                    Post(() => Features.GiveBeans((int)Num(bn, 0)));
                     break;
 
                 case "/api/page":
@@ -290,18 +308,18 @@ namespace YeepsMenu
             "caches.open(C).then(k=>k.put(e.request,c));return n})))});";
 
         static void Respond(NetworkStream s, int code, string type, string body)
-    => Respond(s, code, type, Encoding.UTF8.GetBytes(body));
+            => Respond(s, code, type, Encoding.UTF8.GetBytes(body));
 
-static void Respond(NetworkStream s, int code, string type, byte[] bytes)
-{
-    var head = "HTTP/1.1 " + code + " X\r\nContent-Type: " + type +
-               "\r\nContent-Length: " + bytes.Length +
-               "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
-    var hb = Encoding.ASCII.GetBytes(head);
-    s.Write(hb, 0, hb.Length);
-    s.Write(bytes, 0, bytes.Length);
-    s.Flush();
-}
+        static void Respond(NetworkStream s, int code, string type, byte[] bytes)
+        {
+            var head = "HTTP/1.1 " + code + " X\r\nContent-Type: " + type +
+                       "\r\nContent-Length: " + bytes.Length +
+                       "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";
+            var hb = Encoding.ASCII.GetBytes(head);
+            s.Write(hb, 0, hb.Length);
+            s.Write(bytes, 0, bytes.Length);
+            s.Flush();
+        }
 
         static string Page() => @"<!DOCTYPE html><html><head>
 <meta name=viewport content='width=device-width,initial-scale=1,viewport-fit=cover'>
@@ -317,7 +335,7 @@ font:16px/1.3 -apple-system,system-ui,sans-serif}
 h1{font-size:15px;letter-spacing:.16em;color:#7d8590;margin:0 0 14px;font-weight:600}
 h2{font-size:11px;letter-spacing:.14em;color:#57606a;margin:22px 0 8px;font-weight:600}
 .g{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 button{font:inherit;font-weight:600;color:#e6edf3;background:#161b22;
 border:1px solid #262c36;border-radius:12px;padding:16px 8px;min-height:56px}
 button:active{background:#21262d}
@@ -354,7 +372,25 @@ border-radius:12px;padding:15px 12px}
 <button onclick=""api('/api/coins?n=50000')"">+50K</button>
 <button onclick=""api('/api/coins-reset')"">RESET</button>
 </div>
+<h2>BEANS</h2>
+<div class=g>
+<button onclick=""api('/api/beans?n=500')"">+500</button>
+<button onclick=""api('/api/beans?n=5000')"">+5K</button>
+</div>
 <h2>SPAWN</h2>
+<input id=qs placeholder='search items' autocomplete=off autocapitalize=off spellcheck=false>
+<div class=g style='margin-top:9px'>
+<button onclick=""api('/api/coinitem')"">SPAWN COIN</button>
+<button onclick=""api('/api/giftitem')"">SPAWN GIFT</button>
+</div>
+<div class=g style='margin-top:9px'>
+<button onclick=""api('/api/cat?c=0')"">ALL</button>
+<button onclick=""api('/api/cat?c=1')"">CURRENCY</button>
+<button onclick=""api('/api/cat?c=2')"">BOMBS</button>
+<button onclick=""api('/api/cat?c=3')"">MOBILITY</button>
+<button onclick=""api('/api/cat?c=4')"">PETS</button>
+<button onclick=""api('/api/cat?c=5')"">WORLD</button>
+</div>
 <div class=row>
 <button onclick=""api('/api/page?d=-1')"">&larr; PAGE</button>
 <button onclick=""api('/api/page?d=1')"">PAGE &rarr;</button>
@@ -371,6 +407,8 @@ const T=new URLSearchParams(location.search).get('t')||'';
 const q=p=>p+(p.includes('?')?'&':'?')+'t='+encodeURIComponent(T);
 async function api(p){try{await fetch(q(p),{cache:'no-store'})}catch(e){}tick()}
 function rename(){const v=nm.value.trim();if(v)api('/api/name?v='+encodeURIComponent(v))}
+let qt;
+qs.oninput=()=>{clearTimeout(qt);qt=setTimeout(()=>api('/api/search?v='+encodeURIComponent(qs.value)),250)};
 function paint(s){
  fly.classList.toggle('on',!!s.fly); noclip.classList.toggle('on',!!s.noclip);
  esp.classList.toggle('on',!!s.esp); invisible.classList.toggle('on',!!s.invisible);
