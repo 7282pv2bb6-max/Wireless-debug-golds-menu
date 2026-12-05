@@ -1,17 +1,15 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0</TargetFramework>
+    <TargetFramework>net6.0</TargetFramework>
     <AssemblyName>YeepsMenu</AssemblyName>
     <RootNamespace>YeepsMenu</RootNamespace>
     <LangVersion>10</LangVersion>
     <Nullable>disable</Nullable>
     <DebugType>none</DebugType>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
-    <RestoreAdditionalProjectSources>https://nuget.daxcess.io/v3/index.json</RestoreAdditionalProjectSources>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="LavaGang.MelonLoader" Version="0.6.6" />
     <PackageReference Include="UnityEngine.Modules" Version="2021.3.16" />
-    <PackageReference Include="UnityEngine.UI" Version="1.0.0" />
   </ItemGroup>
 </Project>
