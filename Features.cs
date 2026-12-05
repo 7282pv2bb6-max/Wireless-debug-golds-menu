@@ -84,7 +84,6 @@ namespace YeepsMenu
             var mp = GetMaster();
             if (mp == null) return;
             if (Refl.Get(mp, "rb") is Rigidbody rb) rb.detectCollisions = !on;
-            else Refl.Set(mp, "collisionEnabledLayers", on ? 0 : 0);
         }
 
         public static void DrawEsp()
@@ -164,6 +163,18 @@ namespace YeepsMenu
             var d = AccountData();
             return d != null && Refl.Get(d, "currency") is int c ? c : -1;
         }
+
+        public static void GiveBeans(int n)
+        {
+            var d = AccountData();
+            if (d == null) return;
+            foreach (var f in new[] { "beans", "silverBeans", "currencySilverBean", "silverBeanCurrency" })
+                if (Refl.Get(d, f) is int b) { Refl.Set(d, f, b + n); MelonLogger.Msg("[beans] " + f + " -> " + (b + n)); return; }
+            MelonLogger.Warning("[beans] no int field found");
+        }
+
+        public static void SpawnCoin() => ItemSpawner.Spawn("buttcoin");
+        public static void SpawnGift() => ItemSpawner.Spawn("giftBox");
 
         static object Try(object o, params string[] names)
         {
